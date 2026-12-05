@@ -424,7 +424,7 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
 .t-ghost:hover{color:#E7EDF6}
 .t-ghost[disabled]{opacity:.4;cursor:not-allowed}
 .t-save{margin-inline-start:auto;font-size:12.5px;color:#7D8794}
-.t-head,.t-row{display:grid;grid-template-columns:minmax(0,1fr) 52px 44px 66px 64px 118px;align-items:center;gap:8px}
+.t-head,.t-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 66px 64px 118px;align-items:center;gap:8px}
 .t-head{font-size:12px;color:#6F7885;padding:9px 4px;letter-spacing:.04em;border-block-end:1px solid rgba(255,255,255,.07)}
 .t-row{font-size:13px;color:#D7DDE7;padding:9px 4px;border-block-end:1px solid rgba(255,255,255,.05);
   animation:tryIn .32s var(--ease) both}
@@ -455,9 +455,11 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
   .try-body{grid-template-columns:1fr}
   .try-side{display:none}
   .try-main{padding:14px}
-  .t-head,.t-row{grid-template-columns:minmax(0,1fr) 44px 88px}
-  .t-head span:nth-child(3),.t-head span:nth-child(5),.t-row .t-num:nth-of-type(2),.t-row .t-q{display:none}
+  .t-head,.t-row{grid-template-columns:minmax(0,1fr) 44px 92px}
+  .t-head span:nth-child(3),.t-head span:nth-child(4),.t-row .t-num:nth-of-type(2),.t-row .t-q{display:none}
   .t-save{display:none}
+  .try-badge{display:none}
+  .try-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 </style>
 
@@ -657,7 +659,7 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
                 <span class="t-save">保存到 D 盘 · 课程备份</span>
               </div>
               <div class="try-table" id="tryTable">
-                <div class="t-head"><span>章节 / 课时</span><span>选</span><span>#</span><span>时长</span><span>清晰度</span><span>状态</span></div>
+                <div class="t-head"><span>章节 / 课时</span><span>#</span><span>时长</span><span>清晰度</span><span>状态</span></div>
                 <p class="t-empty" id="tryEmpty">还没解析。点右边那个「解析课程目录」。</p>
               </div>
               <div class="try-foot">
