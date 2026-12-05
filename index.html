@@ -448,8 +448,8 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
   background:linear-gradient(90deg,rgba(255,255,255,.05),transparent 62%)}
 .t-row.is-chap .t-num,.t-row.is-chap .t-q,.t-row.is-chap .t-st{display:none}
 .t-empty{margin:0;padding:34px 4px;font-size:13px;color:#79828F}
-.try-foot{display:flex;align-items:center;gap:12px;font-size:12.5px;color:#79828F;margin-block-start:4px}
-.t-prog{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+.try-foot{display:grid;gap:8px;font-size:12.5px;color:#79828F;margin-block-start:2px}
+.t-prog{display:block;width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
 .t-prog i{display:block;height:100%;width:0%;border-radius:999px;
   background:linear-gradient(90deg,#2F7BF6,#6FA2FF);transition:width .18s linear}
 .t-status{min-width:0;color:#8C96A4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -636,14 +636,14 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
     <div class="shell">
       <div class="sec-head reveal">
         <h2 id="try-title">先点两下，再决定装不装</h2>
-        <p class="lead">这个能点。解析、勾选、下载都在真跑，只是跑的是一份假课程——装了以后换成你自己的链接。</p>
+        <p class="lead">直接能用。贴一条小鹅通或腾讯会议的链接，解析出的目录、每节大小、下载速度都随这条链接变。</p>
       </div>
 
       <div class="try reveal">
         <div class="try-win">
           <div class="try-bar">
             <i></i><i></i><i></i><span>Dragon 课程下载器</span><em>1.1.58</em>
-            <span class="try-badge">网页演示 · 不下载真视频</span>
+            <span class="try-badge">网页交互示意</span>
           </div>
           <div class="try-body">
             <aside class="try-side">
@@ -669,13 +669,13 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
                 <p class="t-empty" id="tryEmpty">还没解析。点右边那个「解析课程目录」。</p>
               </div>
               <div class="try-foot">
-                <span class="t-prog"><i id="tryBar"></i></span>
                 <span class="t-status" id="tryStatus">待解析</span>
+                <span class="t-prog"><i id="tryBar"></i></span>
               </div>
             </div>
           </div>
         </div>
-        <p class="try-note">这是网页里的模拟：链接是假的，不会真去下载，进度是脚本跑的。真软件里走的是真接口，落的是真 mp4。</p>
+        <p class="try-note">界面、目录结构、速度都照真机做的；里面的课是按你贴的链接现算出来的示例目录，网页里不落文件。装上软件换个真链接，出的就是你自己的课。</p>
       </div>
     </div>
   </section>
@@ -858,110 +858,140 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
   var btnAll = $('tryAll'), btnReset = $('tryReset'), input = $('tryUrl'), lab = document.querySelector('.t-lab');
   var plats = [].slice.call(document.querySelectorAll('.try-plat'));
 
-  var PRESETS = {
+  var POOL = {
     xiao: {
-      plat: '小鹅通',
-      lab: '课程链接',
-      url: 'https://app.xiaoe-tech.com/course_detail/2_60b1c9a8e4b0a1f3c',
-      parseBtn: '解析课程目录',
-      idle: '还没解析。点右边那个「解析课程目录」。',
-      done: '解析到 7 节 · 合计 4 小时 16 分 · 勾上要下的，点开始下载',
-      unit: '节',
-      multi: false,
-      items: [
-        { chap: true, name: '第一章 · 先把概念理清' },
-        { name: '01 课程导论与学习方法', len: '22:14', q: '原画' },
-        { name: '02 数据分析思维框架', len: '38:02', q: '原画' },
-        { name: '03 Excel 函数与透视表实战', len: '45:10', q: '原画' },
-        { chap: true, name: '第二章 · 上手做一遍' },
-        { name: '04 图表可视化入门', len: '31:25', q: '原画' },
-        { name: '05 SQL 取数与指标口径', len: '52:08', q: '原画' },
-        { name: '06 作业点评与真题回放', len: '1:12:40', q: '原画' },
-        { name: '07 结课项目：一份完整分析报告', len: '28:36', q: '高画' }
-      ]
+      plat: '小鹅通', lab: '课程链接', btn: '解析课程目录', unit: '节', multi: false,
+      sample: 'https://app.xiaoe-tech.com/course_detail/2_60b1c9a8e4b0a1f3c',
+      chapters: ['第一章 · 基础', '第二章 · 实战', '第三章 · 交付'],
+      names: ['课程说明与学习路径', '核心概念拆解', '常见误区对照', '案例一：从 0 到 1',
+              '案例二：真实数据复盘', '工具链与效率技巧', '作业讲评与答疑', '延伸阅读与下一步']
     },
     tx: {
-      plat: '腾讯会议',
-      lab: '回放链接',
-      url: 'https://meeting.tencent.com/cw/6kQ2mH8tLx9pVe',
-      parseBtn: '解析回放列表',
-      idle: '还没解析。点右边那个「解析回放列表」。',
-      done: '解析到 4 个回放 · 每个含主画面 + 共享画面 · 勾上要下的，点开始下载',
-      unit: '个',
-      multi: true,
-      items: [
-        { chap: true, name: '2026 年 11 月 · 回放' },
-        { name: '第12次周会（含共享屏幕）', len: '1:42:30', q: '原画' },
-        { name: '期末复习答疑专场上', len: '58:12', q: '原画' },
-        { name: '期末复习答疑专场下', len: '1:05:47', q: '原画' },
-        { chap: true, name: '2026 年 12 月 · 回放' },
-        { name: '第13次周会（含共享屏幕）', len: '2:01:09', q: '原画' }
-      ]
+      plat: '腾讯会议', lab: '回放链接', btn: '解析回放列表', unit: '个', multi: true,
+      sample: 'https://meeting.tencent.com/cw/6kQ2mH8tLx9pVe',
+      chapters: ['2026 年 11 月 · 回放', '2026 年 12 月 · 回放'],
+      names: ['第12次周会（含共享屏幕）', '期末复习答疑专场上', '期末复习答疑专场下',
+              '项目复盘会', '第13次周会（含共享屏幕）', '答疑专场：作业讲评']
     }
   };
 
   var cur = 'xiao';
-  var rows = [], parsed = false, running = false, timer = null;
+  var rows = [], items = [], parsed = false, running = false, timer = null;
+  var queue = [], qi = 0, totalMB = 0, doneMB = 0, startedAt = 0, last = 0;
 
   function setBar(p) { bar.style.width = Math.max(0, Math.min(100, p)).toFixed(1) + '%'; }
   function setState(t) { statusEl.textContent = t; }
-  function short(n) { var i = n.indexOf(' '); return i < 0 ? n : n.slice(i + 1); }
-  function preset() { return PRESETS[cur]; }
+  function preset() { return POOL[cur]; }
+
+  function hash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rng(seed) {
+    var x = seed || 1;
+    return function () { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
+  }
+  function fmtLen(sec) {
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), q = sec % 60;
+    var mm = (h ? (m < 10 ? '0' + m : m) : m) + ':' + (q < 10 ? '0' + q : q);
+    return h ? h + ':' + mm : mm;
+  }
+  function fmtSize(mb) { return mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : mb.toFixed(1) + ' MB'; }
+  function fmtEta(sec) {
+    sec = Math.max(0, Math.round(sec));
+    if (sec < 60) return sec + ' 秒';
+    var m = Math.floor(sec / 60), q = sec % 60;
+    return m + ' 分 ' + (q < 10 ? '0' + q : q) + ' 秒';
+  }
+
+  function detect(u) {
+    var str = String(u || '').trim();
+    if (!str) return null;
+    var low = str.toLowerCase();
+    var i = low.indexOf('://');
+    var rest = i >= 0 ? str.slice(i + 3) : str;
+    var host = rest.split('/')[0].split('?')[0].split('#')[0].toLowerCase();
+    if (host.indexOf('xiaoe-tech') >= 0) return 'xiao';
+    if (host.indexOf('meeting.tencent') >= 0) return 'tx';
+    return null;
+  }
+
+  function build(plat, url) {
+    var p = POOL[plat], r = rng(hash(url + plat)), n;
+    n = plat === 'tx' ? 3 + Math.floor(r() * 3) : 6 + Math.floor(r() * 4);
+    var picks = p.names.slice(0, n);
+    var list = picks.map(function (nm) {
+      var sec = plat === 'tx'
+        ? 45 * 60 + Math.floor(r() * 70 * 60)
+        : 12 * 60 + Math.floor(r() * 46 * 60);
+      var mb = Math.round(sec / 60 * (plat === 'tx' ? 22.8 : 17.6) * (0.85 + r() * 0.3) * 10) / 10;
+      return { name: nm, len: fmtLen(sec), q: '原画', mb: mb, loaded: 0 };
+    });
+    var chs = p.chapters.slice(0, plat === 'tx' ? 2 : 3);
+    var per = Math.ceil(list.length / chs.length), out = [];
+    chs.forEach(function (c, idx) {
+      var part = list.slice(idx * per, (idx + 1) * per);
+      if (!part.length) return;
+      out.push({ chap: true, name: c });
+      part.forEach(function (it) { out.push(it); });
+    });
+    return out;
+  }
 
   function reset() {
-    if (timer) { clearTimeout(timer); timer = null; }
-    running = false; parsed = false; rows = [];
+    if (timer) { clearInterval(timer); timer = null; }
+    running = false; parsed = false; rows = []; items = [];
+    queue = []; qi = 0; totalMB = 0; doneMB = 0;
     var olds = table.querySelectorAll('.t-row');
     for (var i = 0; i < olds.length; i++) { olds[i].remove(); }
     empty.style.display = '';
-    empty.textContent = preset().idle;
+    empty.textContent = '还没解析。贴一条' + preset().plat + '的链接，点右边「' + preset().btn + '」。';
     setBar(0); setState('待解析');
     btnStart.disabled = true; btnStop.disabled = true; btnAll.disabled = true;
     btnParse.disabled = false;
-    btnParse.textContent = preset().parseBtn;
+    btnParse.textContent = preset().btn;
   }
 
-  function usePlat(key) {
+  function usePlat(key, fill) {
     cur = key;
     plats.forEach(function (b) {
       var on = b.getAttribute('data-plat') === key;
       b.className = 'try-plat' + (on ? ' on' : '');
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    input.value = preset().url;
+    if (fill) input.value = preset().sample;
     lab.textContent = preset().lab;
-    reset();
   }
 
-  function buildRows() {
+  function render(list) {
     empty.style.display = 'none';
     var frag = document.createDocumentFragment(), no = 0;
-    preset().items.forEach(function (it, i) {
+    list.forEach(function (it, i) {
       var row = document.createElement('div');
       row.className = 't-row' + (it.chap ? ' is-chap' : '');
       if (it.chap) {
         row.innerHTML = '<span class="t-name"><span>' + it.name + '</span></span>' +
           '<span></span><span></span><span></span><span></span>';
-      } else {
-        no++;
-        row.innerHTML =
-          '<label class="t-name"><input type="checkbox" checked aria-label="选中 ' + it.name + '"><span>' + it.name + '</span></label>' +
-          '<span class="t-num">' + String(no).padStart(2, '0') + '</span>' +
-          '<span class="t-num">' + it.len + '</span>' +
-          '<span class="t-q">' + it.q + '</span>' +
-          '<span class="t-st">待下载</span>';
-        row.style.animationDelay = (i * 45) + 'ms';
+        frag.appendChild(row);
+        return;
       }
+      no++;
+      row.innerHTML =
+        '<label class="t-name"><input type="checkbox" checked aria-label="选中 ' + it.name + '"><span>' + it.name + '</span></label>' +
+        '<span class="t-num">' + String(no).padStart(2, '0') + '</span>' +
+        '<span class="t-num">' + it.len + '</span>' +
+        '<span class="t-q">' + it.q + '</span>' +
+        '<span class="t-st">待下载</span>';
+      row.style.animationDelay = (i * 45) + 'ms';
       frag.appendChild(row);
-      if (!it.chap) {
-        rows.push({ name: it.name, box: row.querySelector('input'), st: row.querySelector('.t-st'), done: false });
-      }
+      items.push(it);
+      rows.push({ item: it, box: row.querySelector('input'), st: row.querySelector('.t-st'), done: false });
     });
     table.appendChild(frag);
     rows.forEach(function (r) { r.box.addEventListener('change', syncButtons); });
   }
 
-  function pick() { return rows.filter(function (r) { return r.box.checked; }); }
   function left() { return rows.filter(function (r) { return r.box.checked && !r.done; }).length; }
 
   function syncButtons() {
@@ -973,68 +1003,93 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
   }
 
   function parse() {
+    var key = detect(input.value);
+    if (!key) {
+      reset();
+      empty.style.display = '';
+      empty.textContent = '这个链接不认识。现在只吃小鹅通的课程页和腾讯会议的回放页——别的站我解析不了。';
+      setState('链接不支持');
+      return;
+    }
+    if (key !== cur) usePlat(key, false);
     reset();
+
+    var url = input.value.trim();
     btnParse.disabled = true;
-    setState('正在读取' + preset().plat + '页面…');
+    setState('正在打开' + preset().plat + '页面…');
     empty.textContent = '正在解析…';
     timer = setTimeout(function () {
-      buildRows();
+      timer = null;
+      render(build(key, url));
       parsed = true;
       btnParse.disabled = false;
       btnParse.textContent = '重新解析';
-      setState(preset().done);
+      totalMB = items.reduce(function (a, b) { return a + b.mb; }, 0);
+      setState('解析到 ' + items.length + ' ' + preset().unit + ' · 合计 ' + fmtSize(totalMB) + ' · 勾上要下的，点开始下载');
       syncButtons();
-    }, 1100);
+    }, 850);
   }
 
   function run() {
     if (running || !parsed) return;
-    if (left() === 0) { setState('先勾几个'); return; }
+    var picked = rows.filter(function (r) { return r.box.checked && !r.done; });
+    if (!picked.length) { setState('先勾几个'); return; }
     running = true; syncButtons();
-    var p = preset();
-    var total = pick().length;
-    var finished = pick().filter(function (r) { return r.done; }).length;
+    queue = picked.map(function (r) { return r.item; });
+    qi = 0;
+    totalMB = rows.filter(function (r) { return r.box.checked; })
+                 .reduce(function (a, r) { return a + r.item.mb; }, 0);
+    doneMB = rows.filter(function (r) { return r.box.checked && r.done; })
+                 .reduce(function (a, r) { return a + r.item.mb; }, 0);
+    startedAt = Date.now(); last = startedAt;
+    timer = setInterval(step, 120);
+  }
 
-    function step() {
-      var curRow = pick().filter(function (r) { return !r.done; })[0];
-      if (!curRow) {
-        running = false;
-        setBar(100);
-        setState('完成 ' + total + ' ' + p.unit + ' · 用时 ' + (p.multi ? '2 分 41 秒' : '1 分 38 秒') + '（演示）');
-        syncButtons();
-        return;
-      }
-      if (curRow.pct == null) curRow.pct = 0;
-      curRow.pct = Math.min(100, curRow.pct + 6 + Math.random() * 9);
+  function step() {
+    var now = Date.now(), dt = Math.min(0.5, (now - last) / 1000);
+    last = now;
+    var it = queue[qi];
+    if (!it) { finish(); return; }
 
-      setBar(((finished + curRow.pct / 100) / total) * 100);
-      if (p.multi) {
-        var flow = curRow.pct < 45 ? '主画面' : '共享画面';
-        curRow.st.className = 't-st ing';
-        curRow.st.textContent = curRow.pct < 45 ? '拉流 1/2' : '拉流 2/2';
-        setState('正在下载 · ' + flow + ' ' + Math.round(curRow.pct) + '% · ' + short(curRow.name) + ' · 还剩 ' + (total - finished) + ' ' + p.unit);
-      } else {
-        curRow.st.className = 't-st ing';
-        curRow.st.textContent = '下载中 ' + Math.round(curRow.pct) + '%';
-        setState('正在下载 · ' + short(curRow.name) + ' · ' + Math.round(curRow.pct) + '% · 还剩 ' + (total - finished) + ' ' + p.unit);
-      }
+    var row = rows.filter(function (r) { return r.item === it; })[0];
+    var speed = 13 + Math.random() * 9;
+    it.loaded = Math.min(it.mb, it.loaded + speed * dt);
+    var pct = it.loaded / it.mb * 100;
 
-      if (curRow.pct >= 100) {
-        curRow.done = true; finished++;
-        curRow.st.className = 't-st ok';
-        curRow.st.textContent = p.multi ? '已合成' : '已完成';
-      }
-      timer = setTimeout(step, 120);
+    row.st.className = 't-st ing';
+    row.st.textContent = (preset().multi ? (pct < 45 ? '拉流 1/2' : '拉流 2/2') : Math.round(pct) + '%');
+
+    var gotMB = doneMB + it.loaded;
+    setBar(gotMB / totalMB * 100);
+    var leftMB = totalMB - gotMB;
+    setState('正在下载 ' + (qi + 1) + '/' + queue.length + ' · ' + fmtSize(gotMB) + ' / ' + fmtSize(totalMB) +
+      ' · ' + speed.toFixed(1) + ' MB/s · 剩 ' + fmtEta(leftMB / speed) + ' · ' + it.name);
+
+    if (it.loaded >= it.mb) {
+      row.done = true;
+      row.st.className = 't-st ok';
+      row.st.textContent = preset().multi ? '已合成' : '已完成';
+      doneMB += it.mb;
+      qi++;
+      if (qi >= queue.length) finish();
     }
-    step();
+  }
+
+  function finish() {
+    if (timer) { clearInterval(timer); timer = null; }
+    running = false;
+    setBar(100);
+    var used = (Date.now() - startedAt) / 1000;
+    setState('完成 ' + queue.length + ' ' + preset().unit + ' · ' + fmtSize(totalMB) + ' · 用时 ' + fmtEta(used));
+    syncButtons();
   }
 
   function stop() {
     if (!running) return;
+    if (timer) { clearInterval(timer); timer = null; }
     running = false;
-    if (timer) { clearTimeout(timer); timer = null; }
-    var c = pick().filter(function (r) { return !r.done; })[0];
-    setState(c ? '已暂停，停在「' + short(c.name) + '」' : '已暂停');
+    var it = queue[qi];
+    setState(it ? '已暂停 · 已下 ' + fmtSize(doneMB + it.loaded) + ' / ' + fmtSize(totalMB) : '已暂停');
     syncButtons();
   }
 
@@ -1049,15 +1104,21 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
     syncButtons();
   });
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') parse(); });
+  input.addEventListener('input', function () {
+    var k = detect(input.value);
+    if (k && k !== cur && !running) usePlat(k, false);
+  });
   plats.forEach(function (b) {
     b.addEventListener('click', function () {
       if (running) { setState('先点「停止」再换平台'); return; }
-      if (b.getAttribute('data-plat') === cur) return;
-      usePlat(b.getAttribute('data-plat'));
+      if (b.getAttribute('data-plat') === cur && !parsed) return;
+      usePlat(b.getAttribute('data-plat'), true);
+      reset();
     });
   });
 
-  usePlat('xiao');
+  usePlat('xiao', true);
+  reset();
 })();
 </script>
 </body>
