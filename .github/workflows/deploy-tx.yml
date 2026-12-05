@@ -1,0 +1,20 @@
+name: deploy-tx
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-tx.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 patch_tx.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f patch_tx.py
+          git add -A
+          git diff --cached --quiet && echo "no change" || git commit -m "feat: tencent demo [skip ci]"
+          git push
