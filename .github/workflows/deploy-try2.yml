@@ -1,0 +1,20 @@
+name: deploy-try2
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-try2.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 patch2.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f patch2.py
+          git add -A
+          git diff --cached --quiet && echo "no change" || git commit -m "fix: status column [skip ci]"
+          git push
