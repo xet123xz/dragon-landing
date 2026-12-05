@@ -1,5 +1,4 @@
 name: deploy-p
-aon_note: x
 on:
   push:
     paths:
