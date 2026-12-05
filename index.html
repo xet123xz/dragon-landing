@@ -18,7 +18,7 @@
   --line-strong:rgba(255,255,255,.16);
   --ink:#F2F5F9;
   --ink-2:#A7B2C3;
-  --ink-3:#78838F;
+  --ink-3:#949FAD;
   --accent:#5B8CFF;
   --ok:#3ECF8E;
   --shell:1180px;
@@ -96,10 +96,25 @@ h3{font-size:1.0625rem;line-height:1.35;font-weight:600;letter-spacing:-.01em}
 }
 .sec-head{display:grid;gap:16px;max-width:42em}
 
+/* ---------- 顶栏 ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:60;height:56px;
+  background:rgba(11,15,24,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.07)}
+.nav-in{height:100%;display:flex;align-items:center;gap:22px}
+.nav-brand{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;letter-spacing:-.01em}
+.nav-brand i{width:22px;height:22px;background:var(--logo) center/contain no-repeat;display:block}
+.nav-links{display:flex;gap:4px;margin-inline-start:auto}
+.nav-links a{font-size:14px;color:var(--ink-2);padding:9px 12px;border-radius:9px;transition:color .2s var(--ease),background .2s var(--ease)}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.nav-dl{font-size:13.5px;font-weight:600;padding:9px 16px;border-radius:999px;background:var(--ink);color:#0B0F18;white-space:nowrap}
+.nav-dl:hover{background:#fff}
+.sec,footer.footer{scroll-margin-top:72px}
+@media (max-width:719px){.nav-links{display:none}.nav-dl{margin-inline-start:auto}}
+
 /* ---------- Hero ---------- */
 .hero{
   min-height:100vh;min-height:100svh;display:grid;align-content:center;
-  padding-block:clamp(48px,7vh,88px);overflow:hidden;
+  padding-block:clamp(96px,12vh,128px) clamp(48px,7vh,88px);overflow:hidden;
 }
 .hero-grid{display:grid;gap:40px;align-items:center}
 .hero-mark{width:72px;height:72px;background:var(--logo) center/contain no-repeat;margin-block-end:20px}
@@ -163,7 +178,7 @@ h3{font-size:1.0625rem;line-height:1.35;font-weight:600;letter-spacing:-.01em}
 .stage .shot{height:100%}
 .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-block-start:16px;padding:0;list-style:none}
 .thumb{
-  width:132px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);
+  min-height:44px;width:132px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);
   transition:border-color .2s var(--ease),transform .2s var(--ease);
 }
 .thumb .shot-t{
@@ -239,8 +254,8 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
 .rise{opacity:0;transform:translateY(14px);animation:rise .7s var(--ease) forwards}
 .rise.d1{animation-delay:.06s}.rise.d2{animation-delay:.14s}.rise.d3{animation-delay:.22s}.rise.d4{animation-delay:.3s}
 @keyframes rise{to{opacity:1;transform:none}}
-.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.reveal.in{opacity:1;transform:none}
+/* 内容不做滚动淡入：JS/爬虫没跑到也应该是完成态 */
+.reveal{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   .rise,.reveal{opacity:1;transform:none;animation:none;transition:none}
   .frame img,.btn,.feature,.step,.thumb{transition:none}
@@ -256,7 +271,8 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
   .hero-copy .lead{font-size:1rem}
   .actions .btn{width:auto}
   .actions{justify-content:flex-start}
-  .thumb{width:calc(50% - 5px)}
+  .thumbs>li{flex:1 1 46%}
+  .thumb{width:100%}
   .shot,.shot-t{background-size:contain;background-position:center;background-color:#0F141D}
   .footer-row{gap:12px}
 }
@@ -284,7 +300,7 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
 /* ---- 联系方式 ---- */
 .wx-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-block-start:18px;font-size:14px;color:var(--ink-2)}
 .wx-label{color:var(--ink-3)}
-.wx-copy{appearance:none;font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line-strong);border-radius:999px;padding:6px 15px;cursor:pointer;transition:border-color .2s var(--ease),color .2s var(--ease),background .2s var(--ease)}
+.wx-copy{appearance:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line-strong);border-radius:999px;padding:6px 15px;cursor:pointer;transition:border-color .2s var(--ease),color .2s var(--ease),background .2s var(--ease)}
 .wx-copy:hover{border-color:var(--accent);background:rgba(91,140,255,.1)}
 .wx-copy.copied{border-color:var(--ok);color:var(--ok);background:rgba(62,207,142,.1)}
 .wx-sub{color:var(--ink-3);font-size:13px}
@@ -292,7 +308,19 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
 </style>
 </head>
 <body>
-<main>
+<nav class="nav" aria-label="页面导航">
+  <div class="shell nav-in">
+    <a class="nav-brand" href="#top"><i aria-hidden="true"></i>Dragon 课程下载器</a>
+    <div class="nav-links">
+      <a href="#showcase">界面</a>
+      <a href="#demos">演示</a>
+      <a href="#price">价格</a>
+      <a href="#faq">常见问题</a>
+    </div>
+    <a class="nav-dl" href="https://pan.baidu.com/s/1cMYFDzxQzumre1zdQiAlLw?pwd=3qx1" target="_blank" rel="noopener">下载</a>
+  </div>
+</nav>
+<main id="top">
 
   <!-- 1 首屏：只有 hero -->
   <header class="hero">
