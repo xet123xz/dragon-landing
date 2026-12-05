@@ -280,6 +280,15 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
 .plan.best{border-color:rgba(91,140,255,.55);background:linear-gradient(180deg,rgba(91,140,255,.13),rgba(91,140,255,.03) 55%,rgba(255,255,255,.02))}
 .plan-tag{position:absolute;top:0;right:12px;transform:translateY(-50%);background:var(--accent);color:#08101F;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
 .plan-foot{margin:26px 0 0;font-size:13.5px;line-height:1.75;color:var(--ink-3);max-width:64ch}
+
+/* ---- 联系方式 ---- */
+.wx-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-block-start:18px;font-size:14px;color:var(--ink-2)}
+.wx-label{color:var(--ink-3)}
+.wx-copy{appearance:none;font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line-strong);border-radius:999px;padding:6px 15px;cursor:pointer;transition:border-color .2s var(--ease),color .2s var(--ease),background .2s var(--ease)}
+.wx-copy:hover{border-color:var(--accent);background:rgba(91,140,255,.1)}
+.wx-copy.copied{border-color:var(--ok);color:var(--ok);background:rgba(62,207,142,.1)}
+.wx-sub{color:var(--ink-3);font-size:13px}
+.closing .wx-line{justify-content:center}
 </style>
 </head>
 <body>
@@ -448,6 +457,11 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
         </li>
       </ul>
       <p class="plan-foot reveal">授权绑这一台电脑。到期还想用就续，不用重新买一份；换电脑找我重发一个码，也不另外收钱。拿不准先买 1 天的，把要下的课跑一遍，觉得行再换永久，之前付的抵扣掉。</p>
+      <div class="wx-line reveal">
+        <span class="wx-label">买之前想问两句</span>
+        <button class="wx-copy" type="button" data-copy="xet123xz" aria-label="复制微信号 xet123xz">微信 xet123xz</button>
+        <span class="wx-sub">小红书同名 · 加的时候备注「下载器」，通过得快一点</span>
+      </div>
     </div>
   </section>
 
@@ -486,6 +500,10 @@ dialog::backdrop{background:rgba(4,7,12,.72)}
       <p class="lead">没有免费试用，我也不想做那种下完发现不能用的事。一台电脑一个授权码，最短 1 天，最长永久，价格都在上面那张表里。先看那段演示，确认它真能下你的课，再决定。</p>
       <div class="actions">
         <a class="btn primary" href="https://pan.baidu.com/s/1cMYFDzxQzumre1zdQiAlLw?pwd=3qx1" target="_blank" rel="noopener">下载 Windows 版 · v1.1.58</a>
+      </div>
+      <div class="wx-line">
+        <span class="wx-label">付款或问问题都找我</span>
+        <button class="wx-copy" type="button" data-copy="xet123xz" aria-label="复制微信号 xet123xz">微信 xet123xz</button>
       </div>
       <p class="spec">Win 10 / 11 64 位 · 单文件 exe · 提取码 3qx1<br>价格见上方表格，付款后发授权码</p>
     </div>
@@ -553,6 +571,24 @@ if (typeof viewer.showModal === 'function') {
     viewer.showModal();
   });
 }
+
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+  const label = btn.textContent;
+  btn.addEventListener('click', async () => {
+    const text = btn.dataset.copy;
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+    }
+    btn.textContent = '已复制 ' + text;
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = label; btn.classList.remove('copied'); }, 1800);
+  });
+});
 </script>
 </body>
 </html>
