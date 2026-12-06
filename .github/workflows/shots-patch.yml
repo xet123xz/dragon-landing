@@ -1,0 +1,80 @@
+name: shots-patch
+
+on:
+  push:
+    paths:
+      - '.github/workflows/shots-patch.yml'
+      - 'scripts/shots_patch.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载、校验、写盘
+        run: |
+          set -euo pipefail
+          OLD=$(sha256sum index.html | awk '{print $1}')
+          echo "old index sha: $OLD"
+          if [ "$OLD" != "059950073559c60e04dad2bd334c0c72136f77069be6b5fd20abf0031aac8003" ]; then
+            echo "线上 index.html 与预期不符，停止，不覆盖。"
+            exit 1
+          fi
+          mkdir -p shots
+
+          fetch() { curl -fsSL --retry 3 --max-time 120 "$1" -o "$2"; }
+          check() { H=$(sha256sum "$1" | awk '{print $1}'); if [ "$H" != "$2" ]; then echo "sha 不符: $1"; exit 1; fi; }
+
+          fetch https://aka.doubaocdn.com/s/g1Eks5vhE1 index.new
+          check index.new 85024af0d7fe588b42ede03806c3952190c1a7309cd2f195e224c50bfaf39cdf
+
+          fetch https://aka.doubaocdn.com/s/tdul38irKA shots/xiaoek.webp
+          check shots/xiaoek.webp 5ede4cd774efbdb923aad6c58581432abba51d81056aaaa050c2378e5262615c
+
+          fetch https://aka.doubaocdn.com/s/GAJTb0ioel shots/wemeet.webp
+          check shots/wemeet.webp 25a799fd577e80c27f37f8968ea6030de432ad6cd80a198030166779e8ec6587
+
+          fetch https://aka.doubaocdn.com/s/0dgPYC8OTY shots/qlchat.webp
+          check shots/qlchat.webp 4bcf393c3e69bb1b986d84d8ecd78a263b5253439105c7ec11146d98ac6ae61e
+
+          fetch https://aka.doubaocdn.com/s/v0Q9R0Url0 shots/xingqudao.webp
+          check shots/xingqudao.webp 4c1f798c2635bfe6b9fef292f22fcb885b41625f956e54724575f8f759b4ce6c
+
+          fetch https://aka.doubaocdn.com/s/wOYUn7oK4U shots/lizhi.webp
+          check shots/lizhi.webp b93e6ac486bca4098bb1b2b127384e98adbe66de0e6639c08b6d82bfed7154ec
+
+          fetch https://aka.doubaocdn.com/s/U8ztS5jI6j shots/chuangk.webp
+          check shots/chuangk.webp 5b21f89220e0aee86a28d6bd3b13369f49b34791273c047cafa801212ac63e0b
+
+          fetch https://aka.doubaocdn.com/s/LNDUWOW99X shots/bili.webp
+          check shots/bili.webp c0ef1a82d6d854c12152ebb52c569c941e1ff416296be317b5c7c35c85200676
+
+          fetch https://aka.doubaocdn.com/s/HkwDfHGIkP shots/kuaishou.webp
+          check shots/kuaishou.webp 808371fe74126c658edaa6439df3d3549b0ca8e60a8bfbb3d600956cb5300945
+
+          fetch https://aka.doubaocdn.com/s/Yu2g3k0GV0 shots/douyin.webp
+          check shots/douyin.webp ebd2edbb5c298c2e1335426c63c45a5dbc694372ffd6be2aa6c6eaf52bd9e2e3
+
+          fetch https://aka.doubaocdn.com/s/8Ptbw2rhOT shots/xhs.webp
+          check shots/xhs.webp 6662ce76b164f0a28001843dfea23e40867b11fcf38be64a3b0138b7b63fc198
+
+          fetch https://aka.doubaocdn.com/s/tIDqL6lFAv shots/page.webp
+          check shots/page.webp dfaa374786de4615c251d44588fb2544805fcc3f8d557b9194efe0e046dcf579
+
+          mv index.new index.html
+          echo "全部校验通过"
+
+      - name: 提交
+        run: |
+          set -euo pipefail
+          git config user.name "dragon-bot"
+          git config user.email "dragon-bot@users.noreply.github.com"
+          git add index.html shots
+          if git diff --cached --quiet; then echo "没有变化"; exit 0; fi
+          git commit -m "site: 界面区换成 2.0.0 真实截图（11 张，含十个平台）"
+          git push
